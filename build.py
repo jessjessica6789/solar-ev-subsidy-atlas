@@ -971,3 +971,29 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# GOOGLE SEARCH CONSOLE VERIFICATION
+from pathlib import Path as _GooglePath
+import re as _GoogleRe
+
+_google_index = _GooglePath("dist/index.html")
+if _google_index.exists():
+    _google_html = _google_index.read_text(encoding="utf-8")
+    _google_tag = '<meta name="google-site-verification" content="bNEd929pKWnv3eiyLRpK56n4W0SSEIggL_geAzB2jk4" />'
+    _google_html = _GoogleRe.sub(
+        r'<meta\s+name=["\']google-site-verification["\'][^>]*>\s*',
+        '',
+        _google_html,
+        flags=_GoogleRe.I
+    )
+    if not _GoogleRe.search(r'</head>', _google_html, flags=_GoogleRe.I):
+        raise SystemExit("ERROR: Homepage closing head tag not found")
+    _google_html = _GoogleRe.sub(
+        r'</head>',
+        lambda m: _google_tag + '\n' + m.group(0),
+        _google_html,
+        count=1,
+        flags=_GoogleRe.I
+    )
+    _google_index.write_text(_google_html, encoding="utf-8")
+    print("Google Search Console verification tag inserted.")
